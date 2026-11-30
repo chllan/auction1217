@@ -101,14 +101,16 @@ const pageSize = 6;
 const completed = () => [...done].filter(i => Math.floor(i / perPhase) === phase).length;
 let limit, deadline;
 const ranks = () => [...funds.keys()].sort((a,b) => funds[b]-funds[a] || a-b);
-let answers, entryError;
+let answers, bets, entryError;
+const allowedBets = balance => balance < 100 ? [0] : [100,200,300,400,500].filter(amount=>amount<=balance);
+const emptyBets = () => funds.map(balance=>balance<100?0:undefined);
 let funds,done,view,current,changes,phase,turn,page,cardsEnabled,cardOrder,deck,drawn,cardNotice,showHelp;
 const storageKey = 'education-ethics-auction-v3:' + location.pathname;
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
       limit, deadline, funds, done:[...done], view, current, changes, phase, turn, page,
-      cardsEnabled, cardOrder, deck, drawn, cardNotice, answers, entryError
+      cardsEnabled, cardOrder, deck, drawn, cardNotice, answers, bets, entryError
     }));
   } catch {
     // The game remains playable if the browser blocks local storage.
@@ -122,6 +124,8 @@ function resumeProgress() {
       cardOrder, deck, drawn, cardNotice, entryError} = saved);
     done = new Set(saved.done);
     answers = (saved.answers ?? []).map(value => value ?? undefined);
+    bets = funds.map((balance,i)=>saved.bets?.[i] ?? (balance<100?0:undefined));
+    if(phase && view==='answer' && !saved.bets) view='entry';
     showHelp = false;
     render();
     return true;
@@ -134,6 +138,7 @@ function restart() {
   deadline = 0;
   funds = Array(6).fill(1000);
   answers = [];
+  bets = emptyBets();
   entryError = '';
   cardOrder = [];
   deck = [];
@@ -155,7 +160,7 @@ function render() {
   document.querySelector('#skip').hidden = phase===1 || ['intermission','end'].includes(view);
   scores.innerHTML = funds.map((value,i) => '<div class="score '+(view!=='intro' && view!=='end' && i===turn?'active':'')+'"><small>'+team(i)+'</small>'+money(value)+'</div>').join('');
   if (showHelp || view==='intro') {
-    screen.innerHTML = '<h1>考古題拍賣會</h1><div class="panel"><p>六組各有 1,000 元。兩關共用同一筆資金。</p><p><b class="gold">第一關</b>　六組一起作答。答對獲得題目難度對應的金額，答錯加 0 元。</p><p><b class="gold">第二關</b>　六組輪流選題，所有組同答。答對拿隱藏獎金，答錯加 0 元。</p><p>每完成三題，依資金排名抽牌。兩關結束後資金最多的組獲勝。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label>每關題數 <select id="limit"><option>6</option><option>12</option></select></label><label><input id="cards" type="checkbox" checked> 機會與命運</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
+    screen.innerHTML = '<h1>考古題拍賣會</h1><div class="panel"><p>六組各有 1,000 元。兩關共用同一筆資金。</p><p><b class="gold">第一關</b>　六組一起作答。答對獲得題目難度對應的金額，答錯加 0 元。</p><p><b class="gold">第二關</b>　六組輪流選題，各組下注 100～500 元。答對加下注金額和隱藏獎金，答錯扣下注。</p><p>每完成三題，依資金排名抽牌。兩關結束後資金最多的組獲勝。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label>每關題數 <select id="limit"><option>6</option><option>12</option></select></label><label><input id="cards" type="checkbox" checked> 機會與命運</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
     return;
   }
   if(view==='board') {
@@ -168,7 +173,7 @@ function render() {
     return;
   }
   if(view==='intermission') {
-    screen.innerHTML='<div class="hero"><h1>第二關｜隱藏分數挑戰</h1><p>第一關的資金全部保留。</p><p>六組一起作答。答對的組別獲得該題的隱藏獎金。</p></div><div class="actions"><button class="primary" data-action="nextphase">開始第二關</button></div>';
+    screen.innerHTML='<div class="hero"><h1>第二關｜隱藏分數挑戰</h1><p>第一關的資金全部保留。</p><p>六組同時亮答案和下注金額。答對加下注金額和隱藏獎金，答錯扣下注。餘額不足 100 元可押 0 元作答。</p></div><div class="actions"><button class="primary" data-action="nextphase">開始第二關</button></div>';
     return;
   }
   if(view==='cards') {
@@ -187,8 +192,8 @@ function render() {
   }
   const q=questions[current];
   if (view==='entry') {
-    screen.innerHTML='<h2>點選各組答案</h2><div class="grid">'+funds.map((_,i)=>
-      '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div></div>'
+    screen.innerHTML='<h2>點選各組答案'+(phase?'與下注金額':'')+'</h2><div class="grid">'+funds.map((balance,i)=>
+      '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div>'+(phase?'<label>下注 <select data-bet="'+i+'"><option value="">選金額</option>'+allowedBets(balance).map(amount=>'<option value="'+amount+'" '+(bets[i]===amount?'selected':'')+'>'+money(amount)+'</option>').join('')+'</select></label>':'')+'</div>'
     ).join('')+'</div><small role="status" class="gold">'+entryError+'</small><div class="actions"><button data-action="question">回看題目</button><button class="primary" data-action="submit">公布正解</button></div>';
     return;
   }
@@ -218,6 +223,14 @@ function openCards() {
   deck=[...shuffle([200,100,100],'機會'),...shuffle([300,-100,-200],'命運')];
   view='cards';
 }
+stage.addEventListener('change',event=>{
+  const input=event.target;
+  if(view!=='entry' || !phase || input.dataset.bet===undefined)return;
+  bets[Number(input.dataset.bet)]=input.value===''?undefined:Number(input.value);
+  entryError='';
+  screen.querySelector('[role="status"]').textContent='';
+  saveProgress();
+});
 stage.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
@@ -250,6 +263,7 @@ stage.addEventListener('click',event=>{
     current=Number(button.dataset.pick);
     deadline=0;
     answers=[];
+    bets=emptyBets();
     entryError='';
     view='question';
   }
@@ -277,18 +291,23 @@ stage.addEventListener('click',event=>{
     case 'entry': view='entry';break;
     case 'submit': {
       if(view!=='entry')break;
-      const missing=funds.flatMap((_,i)=>answers[i]===undefined?[team(i)+'缺答案']:[]);
+      const missing=funds.flatMap((balance,i)=>{
+        const fields=[];
+        if(answers[i]===undefined)fields.push('答案');
+        if(phase && !allowedBets(balance).includes(bets[i]))fields.push('下注');
+        return fields.length?[team(i)+'缺'+fields.join('和')]:[];
+      });
       if(missing.length){
         entryError=missing.join('、');
         break;
       }
-      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer}));
+      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer,bet:phase?bets[i]:0}));
       view='answer';
       break;
     }
     case 'settle':
       changes.forEach(c=>{
-        c.delta=c.correct?(phase?bonus[current-perPhase]:questions[current].d):0;
+        c.delta=phase?(c.correct?c.bet+bonus[current-perPhase]:-c.bet):(c.correct?questions[current].d:0);
         funds[c.i]+=c.delta;
       });
       done.add(current);
