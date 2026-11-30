@@ -77,15 +77,15 @@ const bonus = [300,500,100,400,200,300,200,500,100,400,300,200];
 const perPhase = questions.length / 2;
 const pageSize = 6;
 const completed = () => [...done].filter(i => Math.floor(i / perPhase) === phase).length;
-const canFinishEarly = () => completed() === pageSize;
+let limit, deadline;
 const ranks = () => [...funds.keys()].sort((a,b) => funds[b]-funds[a] || a-b);
 let answers, bets, entryError;
 let funds,done,view,current,changes,phase,turn,page,cardsEnabled,cardOrder,deck,drawn,cardNotice,showHelp;
-const storageKey = 'education-ethics-auction-v1:' + location.pathname;
+const storageKey = 'education-ethics-auction-v2:' + location.pathname;
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      funds, done:[...done], view, current, changes, phase, turn, page,
+      limit, deadline, funds, done:[...done], view, current, changes, phase, turn, page,
       cardsEnabled, cardOrder, deck, drawn, cardNotice, answers, bets, entryError
     }));
   } catch {
@@ -96,7 +96,7 @@ function resumeProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved || saved.funds?.length !== 6 || !Array.isArray(saved.done)) return false;
-    ({funds, view, current, changes, phase, turn, page, cardsEnabled,
+    ({limit, deadline, funds, view, current, changes, phase, turn, page, cardsEnabled,
       cardOrder, deck, drawn, cardNotice, entryError} = saved);
     done = new Set(saved.done);
     answers = (saved.answers ?? []).map(value => value ?? undefined);
@@ -109,6 +109,8 @@ function resumeProgress() {
   }
 }
 function restart() {
+  limit = 6;
+  deadline = 0;
   funds = Array(6).fill(1000);
   answers = [];
   bets = [];
@@ -124,7 +126,7 @@ function restart() {
   phase = 0;
   turn = 0;
   page = 0;
-  cardsEnabled = false;
+  cardsEnabled = true;
   showHelp = false;
   render();
 }
@@ -132,23 +134,24 @@ function render() {
   saveProgress();
   scores.innerHTML = funds.map((value,i) => '<div class="score '+(view!=='intro' && view!=='end' && i===turn?'active':'')+'"><small>'+team(i)+'</small>'+money(value)+'</div>').join('');
   if (showHelp || view==='intro') {
-    screen.innerHTML = '<div class="hero"><small>教育倫理學｜流水號 14</small><h1>考古題拍賣會</h1><p>六組各有 1,000 元。看難度和關鍵字，依序輪流選題。</p></div><div class="panel"><p><b class="gold">第一關</b>　選題組作答。答對加上難度對應金額。</p><p><b class="gold">第二關</b>　六組看題後一起下注、亮答案。答對加下注金額與隱藏獎金，答錯扣下注金額。</p><p>下注 100～500 元，以餘額為上限。餘額不足 100 元可押 0 元。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label><input id="cards" type="checkbox"> 開啟機會與命運卡</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
+    screen.innerHTML = '<h1>考古題拍賣會</h1><div class="panel"><p>六組各有 1,000 元。兩關共用同一筆資金。</p><p><b class="gold">第一關</b>　六組討論後下注 100～500 元，同時亮答案和金額。最高下注組說明理由。答對加等額，答錯扣下注。</p><p><b class="gold">第二關</b>　六組輪流選題，所有組同答。答對拿隱藏獎金，答錯加 0 元。</p><p>每完成三題，依資金排名抽牌。兩關結束後資金最多的組獲勝。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label>每關題數 <select id="limit"><option>6</option><option>12</option></select></label><label><input id="cards" type="checkbox" checked> 機會與命運</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
     return;
   }
   if(view==='board') {
     const offset = phase * perPhase + page * pageSize;
-    screen.innerHTML = '<h2>'+(phase===0?'第一關｜難度挑戰':'第二關｜隱藏獎金')+'</h2><p class="gold">'+team(turn)+'選題　｜　已完成 '+completed()+' / '+perPhase+' 題</p><div class="grid">'+questions.slice(offset,offset+pageSize).map((q,i)=>{
+    const visibleQuestions=Math.min(pageSize,limit-page*pageSize);
+    screen.innerHTML = '<h2>'+(phase===0?'第一關｜考古題拍賣會':'第二關｜隱藏分數挑戰')+'</h2><p class="gold">'+(phase?team(turn)+'選題':'主持人開題')+'　｜　已完成 '+completed()+' / '+limit+' 題</p><div class="grid">'+questions.slice(offset,offset+visibleQuestions).map((q,i)=>{
       const index=offset+i;
-      return '<button class="tile" data-pick="'+index+'" '+(done.has(index)?'disabled':'')+'><small>第 '+String(index+1).padStart(2,'0')+' 題'+(done.has(index)?'｜已完成':'')+'</small>'+q.k+'<strong>難度 '+q.d+'　'+(phase===0?'＋'+q.d+' 元':'獎金？')+'</strong></button>';
-    }).join('')+'</div><div class="actions"><button data-action="page" data-page="0" '+(page===0?'disabled':'')+'>第 1 頁</button><button data-action="page" data-page="1" '+(page===1?'disabled':'')+'>第 2 頁</button>'+(canFinishEarly()?'<button class="primary" data-action="early">'+(phase?'結算排名':'進入第二關')+'</button>':'')+'</div>';
+      return '<button class="tile" data-pick="'+index+'" '+(done.has(index)?'disabled':'')+'><small>第 '+String(index+1).padStart(2,'0')+' 題'+(done.has(index)?'｜已完成':'')+'</small>'+(phase?'隱藏獎金':q.k)+'<strong>難度 '+q.d+'　'+(phase?'獎金？':'')+'</strong></button>';
+    }).join('')+'</div>'+(limit>pageSize?'<div class="actions"><button data-action="page" data-page="0" '+(page===0?'disabled':'')+'>第 1 頁</button><button data-action="page" data-page="1" '+(page===1?'disabled':'')+'>第 2 頁</button></div>':'');
     return;
   }
   if(view==='intermission') {
-    screen.innerHTML='<div class="hero"><h1>第二關｜隱藏獎金</h1><p>第一關的資金全部保留。</p><p>六組在白板寫下答案與下注金額，再一起亮牌。</p></div><div class="actions"><button class="primary" data-action="nextphase">開始第二關</button></div>';
+    screen.innerHTML='<div class="hero"><h1>第二關｜隱藏分數挑戰</h1><p>第一關的資金全部保留。</p><p>六組一起作答。答對的組別獲得該題的隱藏獎金。</p></div><div class="actions"><button class="primary" data-action="nextphase">開始第二關</button></div>';
     return;
   }
   if(view==='cards') {
-    screen.innerHTML='<h2>機會與命運</h2><p>'+team(cardOrder[drawn])+'選一張牌</p><div class="grid">'+deck.map((card,i)=>'<button class="tile" data-card="'+i+'" '+(card.used?'disabled':'')+'>'+(card.used?card.label:'🎴 '+(i+1))+'</button>').join('')+'</div><p class="gold">'+cardNotice+'</p>';
+    screen.innerHTML='<h2>機會與命運</h2><p>'+team(cardOrder[drawn])+'選一張牌</p><div class="grid">'+deck.map((card,i)=>'<button class="tile" data-card="'+i+'" '+(card.used?'disabled':'')+'>'+(card.used?card.label:card.type+' '+(i%3+1))+'</button>').join('')+'</div><p class="gold">'+cardNotice+'</p>';
     return;
   }
   if(view==='cardcomplete') {
@@ -163,11 +166,17 @@ function render() {
   }
   const q=questions[current];
   if (view==='entry') {
-    screen.innerHTML='<h2>點選各組答案與下注金額</h2><div class="grid">'+funds.map((balance,i)=>{
+    screen.innerHTML='<h2>點選各組答案'+(phase?'':'與下注金額')+'</h2><div class="grid">'+funds.map((balance,i)=>{
       const available=[100,200,300,400,500].filter(value=>value<=balance);
       if(!available.length) available.push(0);
-      return '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div><label>下注 <select data-bet="'+i+'" aria-label="'+team(i)+'下注"><option value="">選金額</option>'+available.map(n=>'<option value="'+n+'" '+(bets[i]===n?'selected':'')+'>'+money(n)+'</option>').join('')+'</select></label></div>';
-    }).join('')+'</div><small role="status" class="gold">'+entryError+'</small><div class="actions"><button data-action="question">回看題目</button><button class="primary" data-action="submit">公布正解</button></div>';
+      return '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div>'+(!phase?'<label>下注 <select data-bet="'+i+'" aria-label="'+team(i)+'下注"><option value="">選金額</option>'+available.map(n=>'<option value="'+n+'" '+(bets[i]===n?'selected':'')+'>'+money(n)+'</option>').join('')+'</select></label>':'')+'</div>';
+    }).join('')+'</div><small role="status" class="gold">'+entryError+'</small><div class="actions"><button data-action="question">回看題目</button><button class="primary" data-action="submit">'+(phase?'公布正解':'鎖定亮牌')+'</button></div>';
+    return;
+  }
+  if(view==='explain'){
+    const max=Math.max(...bets);
+    const speakers=funds.flatMap((_,i)=>bets[i]===max?[team(i)]:[]);
+    screen.innerHTML='<h2>亮牌結果</h2><div class="grid">'+funds.map((_,i)=>'<div class="entry">'+team(i)+'　'+(answers[i]===-1?'未答':String.fromCharCode(65+answers[i]))+'　'+money(bets[i])+'</div>').join('')+'</div><p class="gold">請 '+speakers.join('、')+' 說明作答理由。</p><div class="actions"><button class="primary" data-action="reveal">公布正解</button></div>';
     return;
   }
   const showAnswer=view!=='question';
@@ -177,22 +186,23 @@ function render() {
     (settled?'<h2 class="gold">'+(phase?'隱藏獎金 '+money(bonus[current-perPhase]):'本題結算')+'</h2><p><b>正解 '+label+'　'+q.options[q.answer]+'</b></p><p>'+q.e+'</p><div class="six">'+changes.map(c=>'<div class="entry">'+team(c.i)+'<b>'+(c.delta>=0?'＋':'−')+money(Math.abs(c.delta))+'</b></div>').join('')+'</div><small>原題號 '+q.id+'｜'+q.source+'</small>':
       '<h2 class="statement">'+q.stem+'</h2><div class="options">'+q.options.map((option,i)=>{
         const content='<b>'+String.fromCharCode(65+i)+'</b>　'+option;
-        if(!phase&&!showAnswer)return '<button class="option" data-answer="'+i+'">'+content+'</button>';
+
         return '<div class="option '+(showAnswer && i===q.answer?'correct':'')+'">'+content+'</div>';
       }).join('')+'</div>')+
-      (!phase&&!showAnswer?'<div class="actions"><button data-answer="-1">未作答</button></div>':
+      (view==='question'&&!phase?'<div class="actions"><button data-action="timer" data-seconds="30">30 秒</button><button data-action="timer" data-seconds="60">60 秒</button><strong id="clock"></strong><button class="primary" data-action="entry">登記亮牌</button></div>':
         '<div class="actions"><button class="primary" data-action="'+(settled?'continue':showAnswer?'settle':'entry')+'">'+(settled?'完成本題':showAnswer?(phase?'揭曉獎金並結算':'結算並看解析'):'登記亮牌')+'</button></div>');
 
 }
 function advance() {
-  if (completed()===perPhase) view=phase?'end':'intermission';
+  if (completed()===limit) view=phase?'end':'intermission';
   else view='board';
 }
 function openCards() {
   cardOrder=ranks();
   drawn=0;
   cardNotice='';
-  deck=[200,100,100,0,-100,-200].map(value=>({value,used:false,label:'',order:Math.random()})).sort((a,b)=>a.order-b.order);
+  const shuffle = (values,type) => values.map(value=>({value,type,used:false,label:'',order:Math.random()})).sort((a,b)=>a.order-b.order);
+  deck=[...shuffle([200,100,100],'機會'),...shuffle([300,-100,-200],'命運')];
   view='cards';
 }
 stage.addEventListener('change',event=>{
@@ -215,20 +225,15 @@ stage.addEventListener('click',event=>{
   if(button.id==='reset'){if(confirm('確定清除本局資金與進度？'))restart();return;}
   if(button.dataset.pick!==undefined && view==='board') {
     current=Number(button.dataset.pick);
+    deadline=0;
     answers=[];
     bets=funds.map(balance=>balance<100?0:undefined);
     entryError='';
     view='question';
   }
-  if(button.dataset.answer!==undefined){
-    const answer=Number(button.dataset.answer);
-    if(view==='question'&&!phase){
-      changes=[{i:turn,correct:answer===questions[current].answer,bet:0}];
-      view='answer';
-    }else if(view==='entry'){
-      answers[Number(button.dataset.team)]=answer;
-      entryError='';
-    }
+  if(button.dataset.answer!==undefined && view==='entry'){
+    answers[Number(button.dataset.team)]=Number(button.dataset.answer);
+    entryError='';
   }
   if(button.dataset.card!==undefined && view==='cards'){
     const card=deck[Number(button.dataset.card)];
@@ -242,31 +247,30 @@ stage.addEventListener('click',event=>{
   }
   switch(button.dataset.action){
     case 'resume': showHelp=false; break;
-    case 'start': cardsEnabled=document.querySelector('#cards').checked; view='board'; break;
+    case 'start': limit=Number(document.querySelector('#limit').value); cardsEnabled=document.querySelector('#cards').checked; view='board'; break;
     case 'page': if(view==='board')page=Number(button.dataset.page);break;
-    case 'early':
-      if(view==='board' && canFinishEarly() && confirm(phase?'確定結算本局排名？':'確定進入第二關？'))view=phase?'end':'intermission';
-      break;
+    case 'timer': deadline=Date.now()+Number(button.dataset.seconds)*1000;break;
     case 'nextphase': phase=1;turn=0;page=0;view='board';break;
     case 'question': view='question';break;
     case 'entry': view='entry';break;
     case 'submit': {
       if(view!=='entry')break;
       const missing=funds.flatMap((_,i)=>{
-        const fields=[answers[i]===undefined?'答案':'',bets[i]===undefined?'下注':''].filter(Boolean);
+        const fields=[answers[i]===undefined?'答案':'',!phase&&bets[i]===undefined?'下注':''].filter(Boolean);
         return fields.length?[team(i)+'缺'+fields.join('和')]:[];
       });
       if(missing.length){
         entryError=missing.join('、');
         break;
       }
-      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer,bet:bets[i]}));
-      view='answer';
+      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer,bet:bets[i]??0}));
+      view=phase?'answer':'explain';
       break;
     }
+    case 'reveal': if(view==='explain')view='answer';break;
     case 'settle':
       changes.forEach(c=>{
-        c.delta=phase?(c.correct?c.bet+bonus[current-perPhase]:-c.bet):(c.correct?questions[current].d:0);
+        c.delta=phase?(c.correct?bonus[current-perPhase]:0):(c.correct?c.bet:-c.bet);
         funds[c.i]+=c.delta;
       });
       done.add(current);
@@ -274,12 +278,20 @@ stage.addEventListener('click',event=>{
       break;
     case 'continue':
       turn=(turn+1)%6;
-      if(phase && cardsEnabled && completed()%3===0)openCards();
+      if(cardsEnabled && completed()%3===0)openCards();
       else advance();
       break;
     case 'endcards': advance();break;
   }
   render();
 });
+function updateClock(){
+  const clock=document.querySelector('#clock');
+  if(clock&&deadline){
+    const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    clock.textContent=seconds?seconds+' 秒':'時間到';
+  }
+}
+setInterval(updateClock,200);
 if (!resumeProgress()) restart();
 </script>
