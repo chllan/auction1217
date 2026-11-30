@@ -63,8 +63,30 @@ p,li{font-size:2.5cqw}
 .entry select{width:auto}
 .picks button{min-width:2.6cqw}
 .actions{font-size:2.1cqw}
+body{background:#e9ddff;color:#341557}
+#stage{background:radial-gradient(circle at 10% 10%,#fff6ac,transparent 36%),radial-gradient(circle at 93% 20%,#ffc6eb,transparent 42%),linear-gradient(135deg,#fff0dc,#e6d8ff 65%,#c4f4ff)}
+header{color:#491b72}
+small,.score small{color:#532574}
+button,select{background:#fff0ff;color:#461671;border-color:#b377dd;border-width:2px;border-radius:1.25cqw}
+button:focus-visible,select:focus-visible{outline-color:#5615a6}
+.primary{background:#ffdc60;color:#461651;border-color:#c98018}
+.gold,.tile strong{color:#671478}
+.panel,.entry,.option{background:#fffaff;border-color:#b783df;color:#341557}
+.option{font-size:3.2cqw;line-height:1.15;font-weight:750;padding:.55cqw .85cqw}
+.option b{color:#6b21a8}
+.correct{background:#c7f9dc;border-color:#249668}
+.statement{font-size:3.3cqw}
+.tile,.score{box-shadow:0 .35cqw 0 #a56dd75c;color:#341557}
+.tile:nth-child(3n+1),.score:nth-child(3n+1){background:#efdaff;border-color:#b582ec}
+.tile:nth-child(3n+2),.score:nth-child(3n+2){background:#c9f5ff;border-color:#59adc9}
+.tile:nth-child(3n+3),.score:nth-child(3n+3){background:#ffd4e8;border-color:#e57ba8}
+.score.active{outline-color:#a944cc}
+.picks button{font-size:2.35cqw}
+#clock{background:#ffd566;color:#4b1768;border-radius:1cqw;padding:.35cqw .75cqw;font-size:2.7cqw}
+#clock:empty{display:none}
+#clock.urgent{background:#c92866;color:white}
 </style>
-<div id="stage"><header><span>考古題拍賣會</span><nav><button id="help">規則</button><button id="full">全螢幕</button><button id="reset">重開</button></nav></header><main id="screen" aria-live="polite"></main><footer id="scores"></footer></div>
+<div id="stage"><header><span>考古題拍賣會</span><nav><button id="audio" aria-pressed="true">♫ 聲音開</button><button id="help">規則</button><button id="full">全螢幕</button><button id="skip">跳到第二賽制</button><button id="reset">重開</button></nav></header><main id="screen" aria-live="polite"></main><footer id="scores"></footer></div>
 <script>
 'use strict';
 const questions = [{"id": 449, "d": 100, "k": "行善的動機", "e": "康德重視善的意志。行為的道德價值來自出於義務的動機。", "stem": "那位哲學家主張道德上的善要起於善的動機或善的意志，即一個人行善必須基於純正的道德義務動機，而不能為了其他自利的目的？", "options": ["亞里斯多德", "柏拉圖", "康德", "彌勒"], "answer": 2, "source": "109 高級中等以下學校及幼兒園教師資格考_幼兒園：教育原理與制度"}, {"id": 489, "d": 100, "k": "美德養成", "e": "亞里斯多德認為，行德要透過反覆實踐與習慣養成。", "stem": "亞里斯多德(Aristotle)將美德分成「知德」與「行德」，並主張「行德」主要透過何種方式養成？", "options": ["慎思明辨", "批判思考", "情操陶冶", "習慣養成"], "answer": 3, "source": "99年度高級中等以下學校及幼稚園教師資格檢定考試 教學原理與制度"}, {"id": 453, "d": 200, "k": "道德教育方法", "e": "諾丁絲提出四種方法：身教、對話、實踐和肯定。", "stem": "美國學者諾丁絲(N. Noddings)提倡關懷(caring)倫理學，並提出四種道德教育模式，下列何者不是她所提倡的？", "options": ["楷模", "對話", "肯定", "反思"], "answer": 3, "source": "103國民小學-教育原理與制度"}, {"id": 507, "d": 300, "k": "快樂與痛苦", "e": "彌爾的效益論以行為的後果判斷善惡，關注它造成的快樂與痛苦。", "stem": "效益論者彌爾（Mill）主張行為之善惡，視其傾向於產生快樂或痛苦之程度為衡，因而，他倡議的道德判斷對象為何？", "options": ["行為動機", "行為結果", "行為者本身品格", "動機與結果銜接"], "answer": 1, "source": "100年教檢"}, {"id": 486, "d": 400, "k": "班級公約", "e": "羅爾斯的無知之幕要求人們暫時不知道自己的身分與處境，以公平地選擇原則。", "stem": "在制定班級公約時，林老師提醒同學要先忘掉自己的身分、地位與偏好，站在一個超然與中立的立場來制定班級公約。這種思維呼應了何種倫理學說？", "options": ["羅爾斯(J. Rawls)的正義論", "麥金泰(A. MacIntyre)的社群論", "亞里斯多德(Aristotle)的德行論", "諾丁斯(N. Noddings)的關懷倫理學"], "answer": 0, "source": "臺北市103學年度市立國民中學正式教師聯合甄選初試"}, {"id": 527, "d": 500, "k": "倫理學的分支", "e": "後設倫理學探討道德語言、道德判斷及其性質。", "stem": "下列那一種倫理學分支，目的在於探討道德的性質、道德言語等，以建立倫理學討論的基礎？", "options": ["規範倫理學", "後設倫理學", "描述倫理學", "應用倫理學"], "answer": 1, "source": "105年新北市高中聯合甄選"}, {"id": 455, "d": 100, "k": "關懷與自我實現", "e": "依題意，諾丁斯以關懷關係為出發點，接納學生並支持其發展。", "stem": "下列哪位學者提倡女性主義及關懷倫理學，強調要毫無保留接受學生的全部，並幫助學生自我實現？", "options": ["諾丁斯", "姬莉根", "傅柯", "羅蒂"], "answer": 0, "source": "108 臺南市市立國民中小學暨幼兒園正式教師(含代理教師)聯合甄選"}, {"id": 481, "d": 200, "k": "康德三大批判", "e": "《實踐理性批判》討論道德法則與實踐理性。", "stem": "下列康德(I.Kant)的哪一本著作專注於探討道德問題，而成為倫理學的名著？", "options": ["純粹理性批判", "實踐理性批判", "判斷力批判", "溝通行動理論"], "answer": 1, "source": "106 年 - 高雄市立國民小學教師聯合甄選/教育專業"}, {"id": 520, "d": 200, "k": "最高善", "e": "亞里斯多德把幸福視為人生行動的最終目的。", "stem": "亞里斯多德在＜尼各馬科倫理學＞(Nicomachean Ethics) 中主張存在一個目的是所有行為的共同目的，這是行為 的最終目的，也就是最高善。最高善即是？", "options": ["幸福", "節制", "睿智", "勇敢"], "answer": 0, "source": "108幼兒園教育原理與制度"}, {"id": 519, "d": 300, "k": "勇敢與中庸", "e": "亞里斯多德以勇敢說明德行的中道：介於怯懦與魯莽之間。", "stem": "有一位教育哲學家主張德行的最高原則是中庸，例如一 個人表現出中庸適度的勇氣或膽量，可以稱為「勇敢」。 若是表現出不足或微弱的勇氣，就是「怯懦」；表現出過 度或暴烈的勇氣，就是「魯莽」。這位教育哲學家是", "options": ["伏爾泰", "洛克", "蘇格拉底", "亞里斯多德"], "answer": 3, "source": "94年中等教檢"}, {"id": 472, "d": 400, "k": "規則與例外", "e": "小玲把救人的意圖和情境納入判斷，符合皮亞傑的自律道德期。", "stem": "小玲說：「王伯伯為了載人去醫院掛急診而闖了紅燈，他闖紅燈並沒有錯。」依此判斷，小玲已達皮亞傑（Piaget） 所稱的哪一個道德發展期呢？", "options": ["道德成規前期", "道德成規期", "自律道德期", "他律道德期"], "answer": 2, "source": "桃園市 104 年度國民小學及幼兒園教師聯合甄選"}, {"id": 528, "d": 500, "k": "哲學家與主張", "e": "知即德通常歸於蘇格拉底。亞里斯多德強調透過實踐養成德行。", "stem": "以下關於四位西方教育哲學家及其重要主張的說明，何者有誤？", "options": ["蘇格拉底（Socrates）在教學方法上提出了「產婆術」並且強調吾人當 「認識你自己」", "柏拉圖（Plato）提出「洞穴寓言」，探討真實與表象的問題，並蘊含深 刻的教育蘊義", "亞里斯多德（Aristotle）主張「知即德」，因此我們要盡可能掌握關於 各種德行的知識", "康德（I. Kant）認為，「啟蒙」就是人能超脫於他自己招致的未成年狀 態，因此鼓勵人們鼓起勇氣去使用自己的知性（或理性）"], "answer": 2, "source": " 098年 臺南縣縣立國民小學＜ 一般代理教師＞ "}, {"id": 466, "d": 100, "k": "道德發展觀點", "e": "吉利根重視人際關係、照顧與具體情境中的責任。", "stem": "相較於柯爾柏格（L. Kohlberg）的道德發展觀點，吉利根（C. Gilligan）比較重視的是：", "options": ["人權概念", "公平概念", "關懷概念", "法制概念"], "answer": 2, "source": "104 中區-國小教育學科試題"}, {"id": 494, "d": 200, "k": "校外服務", "e": "學生直接參與照顧他人的活動，對應諾丁絲的實踐。", "stem": "蔡老師帶領學生到孤兒院關懷院童，並進行反思與撰寫心得。此較屬於諾丁絲 (N. Noddings)關懷倫理學中哪一種道德教育方法？", "options": ["身教", "實踐", "肯定", "合作"], "answer": 1, "source": "108年新北市立高級中等學校108學年度教師聯合甄選"}, {"id": 495, "d": 300, "k": "說謊與互信", "e": "題幹用說謊對社會福祉的影響來論證，符合效益論。", "stem": "陳同學問老師為何不能說謊，老師的回應是說謊有違社會互信，會損害大眾福祉。請問老師的道德論證偏向下列何種倫理學？", "options": ["德行論", "情緒論", "效益論", "義務論"], "answer": 2, "source": "104桃園市國民中學新進教師甄選共同科目-教育學科"}, {"id": 573, "d": 300, "k": "教師的鼓勵", "e": "康德主張尊重學生本身的價值，培養理性與自律。", "stem": "康德(imm. kant)主張應該把人當作目的看待，不能把人當作工具利用。下列教師的作為何者最符合把學生當作目的看待？", "options": ["鼓勵學生用功讀書，成為同儕欽羨的好榜樣", "鼓勵學生勤奮努力，成為具職場即戰力的人", "鼓勵學生有好表現，成為為校爭光的好學生", "鼓勵學生自我探索，成為一個理性自律的人"], "answer": 3, "source": "114教檢「教育理論與實務」"}, {"id": 577, "d": 400, "k": "資源分配", "e": "依羅爾斯的差異原則，社會與經濟上的不平等安排要使最不利者受益。", "stem": "教師藉由電影《飢餓遊戲》(The Hunger Games)中的部分情節「首都控制著所有資源， 而其他 12 區則相對處於貧困狀態」，讓學生運用羅爾斯(J. Rawls)正義論中的差異 原則，思考資源分配如何更有利於社會正義的實現。下列學生提出的方式中，何者 最符合羅爾斯的觀點？", "options": ["首都及 12 區平均分配資源", "依據每個人的社會貢獻分配", "強者優先以使資源有效利用", "應優先改善最貧困區的處境"], "answer": 3, "source": "114教檢「教育理論與實務」"}, {"id": 516, "d": 500, "k": "中西道德思想", "e": "正解是「墨子和荀子都是結果論者」。比較各選項時，可從人性的看法、行善的動機與行為的結果三個角度區分。", "stem": "以下關於墨子、孟子、荀子、康德(I. Kant)、彌爾(J. S. Mill)的道德論，哪一個選項是正確的？", "options": ["孟子和荀子都是動機論者", "彌爾和康德都是動機論者", "墨子和荀子都是結果論者", "孟子和康德都是結果論者"], "answer": 2, "source": "105 年 - 台南市國小教育專業科目"}, {"id": 531, "d": 100, "k": "勇敢與節制", "e": "反覆在相似情境中實踐德性，是培養德行習慣的方法。", "stem": "在培育學習者勇敢、節制等德性時，讓學習者「在類似的情境中能夠像勇者或 節制者一般來行動或知覺」，這是下列何者？", "options": ["問題解決", "機會教育", "習慣養成", "批判思考"], "answer": 2, "source": "101教檢特殊教育"}, {"id": 464, "d": 300, "k": "照顧者的選擇", "e": "把他人的需求放在自己之前，甚至願意自我犧牲，符合吉利根的利他階段。", "stem": "陳老師認為，一位好的老師必須為了學生犧牲自己的家庭和休閒生活，把學生和家長的需求放在自己 個人的需求之前。請問，陳老師的道德判斷標準，屬於季莉根(Gilligan)倫理學說中的哪一個道德發展 階段？", "options": ["利己階段", "利他階段", "平等互惠階段", "普遍倫理階段。"], "answer": 1, "source": "98 學年度中區六縣市政府教師甄選策略聯盟國小教育學科"}, {"id": 590, "d": 300, "k": "幫助他人的理由", "e": "欣梅爾看重幫助他人的出發點，對應善的意志。", "stem": "教師為引導學生進行道德價值的判斷，引用動畫《葬送的芙莉蓮》中勇者欣梅爾說過的話：「我們可是勇者一行，我們所追求的並不是被他人感謝，而是幫助他人本身。如果讓對方覺得虧欠於我們的話，那就不算是真正意義上的幫助了他們。」該臺詞反映下列何種倫理觀？", "options": ["幸福總量", "善的意志", "社會契約", "道德運氣"], "answer": 1, "source": "115教檢「教育理論與實務」"}, {"id": 505, "d": 400, "k": "品德教育與效益", "e": "蘇老師引導學生比較各種做法帶來的益處，符合效益論以結果評估行為的思路。", "stem": "針對下列各項推動品德教育的做法，哪一位老師較符合「效益論倫理學」的理念？", "options": ["趙老師藉由不斷耳提面命，喚起學生的良知良能，讓他們主動向善", "錢老師透過實踐品德的核心價值，培養學生合宜的道德行為與習慣", "孫老師倡導師生形成關懷的關係，教師盡可能全心付出以陶養學生人格", "蘇老師融入相關課程，引導學生衡量何種做法能對多數人產生較大益處"], "answer": 3, "source": "108 年 - 新北市立高級中等學校108學年度教師聯合甄選"}, {"id": 448, "d": 500, "k": "關懷倫理的主張", "e": "諾丁絲重視身教、對話、實踐與肯定，因此選 A。", "stem": "下列有關諾丁絲(Nel Noddings)關懷倫理學(Ethics of Care)的主張，何者錯誤？", "options": ["德育方法為價值澄清法", "反對郭爾保(L. Kohlberg)正義倫理學的主張", "關懷具有「專注」(engrossment)與「動機替代」(motivational displacement)的特性", "重視身教(modeling)與實踐(practice)"], "answer": 0, "source": "106高雄市教師聯合甄選(專長類普通科目)-教育專業"}, {"id": 462, "d": 500, "k": "吉利根的發展順序", "e": "依序是個體生存、自我犧牲與社會一致，最後是兼顧自己和他人的不傷害。", "stem": "關懷倫理學者姬莉根(C. Gilligan)提出女性道德發展的階段，值得道德教育注意。下列對姬莉根女性道德發展順序之呈現，何者是正確的？ 甲、不傷害的道德 乙、個體生存 丙、自我犧牲及社會一致", "options": ["甲→丙→乙", "甲→乙→丙", "丙→乙→甲", "乙→丙→甲"], "answer": 3, "source": "105 年 - 台南市國小教育專業科目"}];
@@ -79,14 +101,14 @@ const pageSize = 6;
 const completed = () => [...done].filter(i => Math.floor(i / perPhase) === phase).length;
 let limit, deadline;
 const ranks = () => [...funds.keys()].sort((a,b) => funds[b]-funds[a] || a-b);
-let answers, bets, entryError;
+let answers, entryError;
 let funds,done,view,current,changes,phase,turn,page,cardsEnabled,cardOrder,deck,drawn,cardNotice,showHelp;
-const storageKey = 'education-ethics-auction-v2:' + location.pathname;
+const storageKey = 'education-ethics-auction-v3:' + location.pathname;
 function saveProgress() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
       limit, deadline, funds, done:[...done], view, current, changes, phase, turn, page,
-      cardsEnabled, cardOrder, deck, drawn, cardNotice, answers, bets, entryError
+      cardsEnabled, cardOrder, deck, drawn, cardNotice, answers, entryError
     }));
   } catch {
     // The game remains playable if the browser blocks local storage.
@@ -100,7 +122,6 @@ function resumeProgress() {
       cardOrder, deck, drawn, cardNotice, entryError} = saved);
     done = new Set(saved.done);
     answers = (saved.answers ?? []).map(value => value ?? undefined);
-    bets = (saved.bets ?? []).map(value => value ?? undefined);
     showHelp = false;
     render();
     return true;
@@ -113,7 +134,6 @@ function restart() {
   deadline = 0;
   funds = Array(6).fill(1000);
   answers = [];
-  bets = [];
   entryError = '';
   cardOrder = [];
   deck = [];
@@ -132,9 +152,10 @@ function restart() {
 }
 function render() {
   saveProgress();
+  document.querySelector('#skip').hidden = phase===1 || ['intermission','end'].includes(view);
   scores.innerHTML = funds.map((value,i) => '<div class="score '+(view!=='intro' && view!=='end' && i===turn?'active':'')+'"><small>'+team(i)+'</small>'+money(value)+'</div>').join('');
   if (showHelp || view==='intro') {
-    screen.innerHTML = '<h1>考古題拍賣會</h1><div class="panel"><p>六組各有 1,000 元。兩關共用同一筆資金。</p><p><b class="gold">第一關</b>　六組討論後下注 100～500 元，同時亮答案和金額。最高下注組說明理由。答對加等額，答錯扣下注。</p><p><b class="gold">第二關</b>　六組輪流選題，所有組同答。答對拿隱藏獎金，答錯加 0 元。</p><p>每完成三題，依資金排名抽牌。兩關結束後資金最多的組獲勝。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label>每關題數 <select id="limit"><option>6</option><option>12</option></select></label><label><input id="cards" type="checkbox" checked> 機會與命運</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
+    screen.innerHTML = '<h1>考古題拍賣會</h1><div class="panel"><p>六組各有 1,000 元。兩關共用同一筆資金。</p><p><b class="gold">第一關</b>　六組一起作答。答對獲得題目難度對應的金額，答錯加 0 元。</p><p><b class="gold">第二關</b>　六組輪流選題，所有組同答。答對拿隱藏獎金，答錯加 0 元。</p><p>每完成三題，依資金排名抽牌。兩關結束後資金最多的組獲勝。</p></div><div class="actions">'+(showHelp?'<button class="primary" data-action="resume">返回遊戲</button>':'<label>每關題數 <select id="limit"><option>6</option><option>12</option></select></label><label><input id="cards" type="checkbox" checked> 機會與命運</label><button class="primary" data-action="start">開始第一關</button>')+'</div>';
     return;
   }
   if(view==='board') {
@@ -142,7 +163,7 @@ function render() {
     const visibleQuestions=Math.min(pageSize,limit-page*pageSize);
     screen.innerHTML = '<h2>'+(phase===0?'第一關｜考古題拍賣會':'第二關｜隱藏分數挑戰')+'</h2><p class="gold">'+(phase?team(turn)+'選題':'主持人開題')+'　｜　已完成 '+completed()+' / '+limit+' 題</p><div class="grid">'+questions.slice(offset,offset+visibleQuestions).map((q,i)=>{
       const index=offset+i;
-      return '<button class="tile" data-pick="'+index+'" '+(done.has(index)?'disabled':'')+'><small>第 '+String(index+1).padStart(2,'0')+' 題'+(done.has(index)?'｜已完成':'')+'</small>'+(phase?'隱藏獎金':q.k)+'<strong>難度 '+q.d+'　'+(phase?'獎金？':'')+'</strong></button>';
+      return '<button class="tile" data-pick="'+index+'" '+(done.has(index)?'disabled':'')+'><small>第 '+String(index+1).padStart(2,'0')+' 題'+(done.has(index)?'｜已完成':'')+'</small>'+(phase?'隱藏獎金':q.k)+'<strong>難度 '+q.d+'　'+(phase?'獎金？':'＋'+q.d+' 元')+'</strong></button>';
     }).join('')+'</div>'+(limit>pageSize?'<div class="actions"><button data-action="page" data-page="0" '+(page===0?'disabled':'')+'>第 1 頁</button><button data-action="page" data-page="1" '+(page===1?'disabled':'')+'>第 2 頁</button></div>':'');
     return;
   }
@@ -166,17 +187,9 @@ function render() {
   }
   const q=questions[current];
   if (view==='entry') {
-    screen.innerHTML='<h2>點選各組答案'+(phase?'':'與下注金額')+'</h2><div class="grid">'+funds.map((balance,i)=>{
-      const available=[100,200,300,400,500].filter(value=>value<=balance);
-      if(!available.length) available.push(0);
-      return '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div>'+(!phase?'<label>下注 <select data-bet="'+i+'" aria-label="'+team(i)+'下注"><option value="">選金額</option>'+available.map(n=>'<option value="'+n+'" '+(bets[i]===n?'selected':'')+'>'+money(n)+'</option>').join('')+'</select></label>':'')+'</div>';
-    }).join('')+'</div><small role="status" class="gold">'+entryError+'</small><div class="actions"><button data-action="question">回看題目</button><button class="primary" data-action="submit">'+(phase?'公布正解':'鎖定亮牌')+'</button></div>';
-    return;
-  }
-  if(view==='explain'){
-    const max=Math.max(...bets);
-    const speakers=funds.flatMap((_,i)=>bets[i]===max?[team(i)]:[]);
-    screen.innerHTML='<h2>亮牌結果</h2><div class="grid">'+funds.map((_,i)=>'<div class="entry">'+team(i)+'　'+(answers[i]===-1?'未答':String.fromCharCode(65+answers[i]))+'　'+money(bets[i])+'</div>').join('')+'</div><p class="gold">請 '+speakers.join('、')+' 說明作答理由。</p><div class="actions"><button class="primary" data-action="reveal">公布正解</button></div>';
+    screen.innerHTML='<h2>點選各組答案</h2><div class="grid">'+funds.map((_,i)=>
+      '<div class="entry"><b>'+team(i)+'</b><div class="picks">'+[0,1,2,3,-1].map(n=>'<button data-team="'+i+'" data-answer="'+n+'" aria-pressed="'+(answers[i]===n)+'" class="'+(answers[i]===n?'primary':'')+'">'+(n===-1?'未答':String.fromCharCode(65+n))+'</button>').join('')+'</div></div>'
+    ).join('')+'</div><small role="status" class="gold">'+entryError+'</small><div class="actions"><button data-action="question">回看題目</button><button class="primary" data-action="submit">公布正解</button></div>';
     return;
   }
   const showAnswer=view!=='question';
@@ -205,14 +218,6 @@ function openCards() {
   deck=[...shuffle([200,100,100],'機會'),...shuffle([300,-100,-200],'命運')];
   view='cards';
 }
-stage.addEventListener('change',event=>{
-  const select=event.target;
-  if(view!=='entry'||select.dataset.bet===undefined)return;
-  bets[Number(select.dataset.bet)]=select.value===''?undefined:Number(select.value);
-  entryError='';
-  screen.querySelector('[role="status"]').textContent='';
-  saveProgress();
-});
 stage.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
@@ -222,12 +227,29 @@ stage.addEventListener('click',event=>{
     return;
   }
   if(button.id==='help'){showHelp=!showHelp;render();return;}
+  if(button.id==='skip'){
+    const message=['question','entry','answer'].includes(view)
+      ?'本題尚未結算。跳到第二賽制並保留目前資金？'
+      :'跳到第二賽制並保留目前資金？';
+    if(!phase && confirm(message)){
+      const selectedLimit=document.querySelector('#limit');
+      const selectedCards=document.querySelector('#cards');
+      if(view==='intro' && selectedLimit && selectedCards){
+        limit=Number(selectedLimit.value);
+        cardsEnabled=selectedCards.checked;
+      }
+      deadline=0;
+      showHelp=false;
+      view='intermission';
+      render();
+    }
+    return;
+  }
   if(button.id==='reset'){if(confirm('確定清除本局資金與進度？'))restart();return;}
   if(button.dataset.pick!==undefined && view==='board') {
     current=Number(button.dataset.pick);
     deadline=0;
     answers=[];
-    bets=funds.map(balance=>balance<100?0:undefined);
     entryError='';
     view='question';
   }
@@ -255,22 +277,18 @@ stage.addEventListener('click',event=>{
     case 'entry': view='entry';break;
     case 'submit': {
       if(view!=='entry')break;
-      const missing=funds.flatMap((_,i)=>{
-        const fields=[answers[i]===undefined?'答案':'',!phase&&bets[i]===undefined?'下注':''].filter(Boolean);
-        return fields.length?[team(i)+'缺'+fields.join('和')]:[];
-      });
+      const missing=funds.flatMap((_,i)=>answers[i]===undefined?[team(i)+'缺答案']:[]);
       if(missing.length){
         entryError=missing.join('、');
         break;
       }
-      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer,bet:bets[i]??0}));
-      view=phase?'answer':'explain';
+      changes=funds.map((_,i)=>({i,correct:answers[i]===questions[current].answer}));
+      view='answer';
       break;
     }
-    case 'reveal': if(view==='explain')view='answer';break;
     case 'settle':
       changes.forEach(c=>{
-        c.delta=phase?(c.correct?bonus[current-perPhase]:0):(c.correct?c.bet:-c.bet);
+        c.delta=c.correct?(phase?bonus[current-perPhase]:questions[current].d):0;
         funds[c.i]+=c.delta;
       });
       done.add(current);
@@ -285,13 +303,78 @@ stage.addEventListener('click',event=>{
   }
   render();
 });
+let audioContext, audioBus;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(storageKey + ':mute') !== '1'; } catch {}
+let melodyStep = 0;
+const melody = [72,76,79,76,74,77,81,77,76,79,84,79,74,77,79,67];
+function playTone(note, length, volume, offset=0, wave='sine') {
+  if (!soundEnabled || audioContext?.state !== 'running') return;
+  const start = audioContext.currentTime + offset;
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = wave;
+  oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+  envelope.gain.setValueAtTime(.0001,start);
+  envelope.gain.exponentialRampToValueAtTime(volume,start+.015);
+  envelope.gain.exponentialRampToValueAtTime(.0001,start+length);
+  oscillator.connect(envelope).connect(audioBus);
+  oscillator.start(start);
+  oscillator.stop(start+length);
+}
+function syncAudioButton() {
+  const button = document.querySelector('#audio');
+  button.textContent = soundEnabled ? '♫ 聲音開' : '♫ 靜音';
+  button.setAttribute('aria-pressed',String(soundEnabled));
+}
+stage.addEventListener('click',event=>{
+  if(event.target.closest('#audio')){
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem(storageKey + ':mute',soundEnabled?'0':'1'); } catch {}
+    syncAudioButton();
+  }
+  if(!soundEnabled){
+    if(audioBus) audioBus.gain.value=0;
+    return;
+  }
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if(!Audio)return;
+  if(!audioContext){
+    audioContext=new Audio();
+    audioBus=audioContext.createGain();
+    audioBus.connect(audioContext.destination);
+  }
+  audioBus.gain.value=1;
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+});
+setInterval(()=>{
+  if(document.hidden || view==='intro' || view==='end' ||
+    (view==='question' && deadline>Date.now() && deadline-Date.now()<=10000))return;
+  playTone(melody[melodyStep++ % melody.length],.23,.028);
+},290);
+let clockDeadline = 0;
+let lastSecond = null;
 function updateClock(){
   const clock=document.querySelector('#clock');
-  if(clock&&deadline){
-    const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-    clock.textContent=seconds?seconds+' 秒':'時間到';
+  if(!clock || !deadline)return;
+  const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  clock.textContent=seconds?seconds+' 秒':'時間到';
+  clock.classList.toggle('urgent',seconds<=10);
+  if(clockDeadline!==deadline){
+    clockDeadline=deadline;
+    lastSecond=seconds;
+    return;
+  }
+  if(seconds===lastSecond)return;
+  lastSecond=seconds;
+  if(document.hidden)return;
+  if(seconds===0){
+    [76,81,84].forEach((note,i)=>playTone(note,.22,.13,i*.11,'triangle'));
+  } else if(seconds<=10){
+    playTone(seconds<=3?88:81,.14,.12,0,'triangle');
   }
 }
-setInterval(updateClock,200);
+syncAudioButton();
+setInterval(updateClock,150);
 if (!resumeProgress()) restart();
 </script>
